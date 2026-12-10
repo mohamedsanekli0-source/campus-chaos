@@ -1,0 +1,23 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800;1,900&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  color: #e8edf5;
+  background: #071225;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --forest: #071225;
+  --ink: #071225;
+  --cream: #e8edf5;
+  --gold: #ffb65c;
+  --cyan: #00d9ff;
+  --sage: #b9c9dd;
+  --display: 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 300px; }
+button { font: inherit; }
+button:focus-visible { outline: 3px solid #fff3d7; outline-offset: 4px; }
+button:not(:disabled) { cursor: pointer; }
+svg { flex-shrink: 0; vertical-align: middle; }
