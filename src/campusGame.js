@@ -28,6 +28,7 @@ export function createCampusGame(host, assets, onUpdate) {
   const sources = new Map()
   const velocity = new THREE.Vector2()
   const movement = new THREE.Vector2()
+  const joystick = new THREE.Vector2()
   const focus = new THREE.Vector3()
   const campusFocus = new THREE.Vector3(0, 2.65, -15)
   const cameraFocus = campusFocus.clone()
@@ -116,6 +117,7 @@ export function createCampusGame(host, assets, onUpdate) {
     player.rotation.y = Math.PI
     player.visible = true
     sources.clear()
+    joystick.set(0, 0)
     velocity.set(0, 0)
     for (const bag of world.bags) {
       bag.active = true
@@ -146,6 +148,7 @@ export function createCampusGame(host, assets, onUpdate) {
     if (phase !== 'running') return
     phase = 'paused'
     sources.clear()
+    setJoystick(0, 0)
     dashRequested = false
     player.visible = true
     audio.stopMusic()
@@ -185,11 +188,15 @@ export function createCampusGame(host, assets, onUpdate) {
     const pressed = new Set(sources.values())
     const horizontal = Number(pressed.has('right')) - Number(pressed.has('left'))
     const vertical = Number(pressed.has('down')) - Number(pressed.has('up'))
-    movement.set(horizontal * .928 + vertical * .371, -horizontal * .371 + vertical * .928)
+    const usingJoystick = !horizontal && !vertical && joystick.lengthSq() > 0
+    const xInput = usingJoystick ? joystick.x : horizontal
+    const yInput = usingJoystick ? joystick.y : vertical
+    movement.set(xInput * .928 + yInput * .371, -xInput * .371 + yInput * .928)
     if (movement.lengthSq() > 1) movement.normalize()
 
     if (dashRequested && cooldown <= 0 && stun <= 0) {
       if (!movement.lengthSq()) movement.set(Math.sin(player.rotation.y), Math.cos(player.rotation.y))
+      if (usingJoystick) movement.normalize()
       velocity.copy(movement).multiplyScalar(10.8)
       dashTime = .34
       cooldown = 2.65
@@ -339,6 +346,13 @@ export function createCampusGame(host, assets, onUpdate) {
     sources.set(event.code, keyboard[event.code])
   }
   const handleKeyUp = (event) => sources.delete(event.code)
+  function setJoystick(x, y) {
+    if (!x && !y && joystick.lengthSq() && dashTime <= 0 && stun <= 0) {
+      const keyboardMoving = [...sources.values()].some((key) => key !== 'dash')
+      if (!keyboardMoving) velocity.set(0, 0)
+    }
+    joystick.set(x, y)
+  }
   const onHidden = () => { if (document.hidden) pause() }
   window.addEventListener('keydown', handleKeyDown)
   window.addEventListener('keyup', handleKeyUp)
@@ -357,10 +371,11 @@ export function createCampusGame(host, assets, onUpdate) {
     },
     setMuted: (muted) => audio.setMuted(muted),
     setVolume: (volume) => audio.setVolume(volume),
-    input(key, active, pointer) {
-      if (!active || phase !== 'running') sources.delete(pointer)
-      else if (key === 'dash') dashRequested = true
-      else sources.set(pointer, key)
+    setJoystick(x, y) {
+      if (phase === 'running') setJoystick(x, y)
+    },
+    requestSprint() {
+      if (phase === 'running') dashRequested = true
     },
     dispose() {
       disposed = true

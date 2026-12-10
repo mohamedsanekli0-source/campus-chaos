@@ -1,11 +1,12 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Backpack, ChevronRight, Clock3,
+  Backpack, ChevronRight, Clock3,
   Compass, Flag, GraduationCap, Keyboard, MapPin, Pause, Play, RotateCcw, Settings2, Users, Volume2, VolumeX, X, Zap,
 } from 'lucide-react'
 import { createCampusGame, DURATION } from './campusGame'
 import { BAG_POINTS, loadCampusAssets, MAP_LIMIT, START } from './campusWorld'
 import { AUTHORS, EXAM } from './nightScenery'
+import VirtualJoystick from './VirtualJoystick'
 import './App.css'
 
 const total = BAG_POINTS.length
@@ -49,21 +50,20 @@ function MiniMap({ state }) {
   )
 }
 
-function TouchButton({ icon: Icon, label, direction, game }) {
+function TouchSprint({ game }) {
   return (
     <button
       type="button"
-      className={`touch-button touch-${direction}`}
-      aria-label={label}
+      className="touch-sprint"
+      aria-label="Sprinter"
       onPointerDown={(event) => {
-        event.currentTarget.setPointerCapture(event.pointerId)
-        game.current?.input(direction, true, event.pointerId)
+        if (event.button === 0) game.current?.requestSprint()
       }}
-      onLostPointerCapture={(event) => game.current?.input(direction, false, event.pointerId)}
-      onPointerUp={(event) => game.current?.input(direction, false, event.pointerId)}
-      onPointerCancel={(event) => game.current?.input(direction, false, event.pointerId)}
+      onClick={(event) => {
+        if (event.detail === 0) game.current?.requestSprint()
+      }}
     >
-      <Icon size={23} />
+      <Zap size={23} />
     </button>
   )
 }
@@ -197,7 +197,7 @@ export default function App() {
   }
 
   return (
-    <div className={opening ? 'app app-menu' : 'app'}>
+    <div className={opening ? 'app app-menu' : 'app app-game'}>
       <header className="topbar">
         <div className="brand"><span className="brand-icon"><GraduationCap size={20} strokeWidth={2.1} /></span><span>Campus<span className="brand-accent">Chaos</span></span></div>
         <div className="header-right">
@@ -251,11 +251,8 @@ export default function App() {
                 <div className="notice-area"><div className="notice" role="status">{state.notice}</div></div>
                 <div className="dash-indicator"><div><Zap size={15} /><span>{state.cooldown > 0 ? 'SPRINT EN RECHARGE' : 'SPRINT PRÊT'}</span></div><progress aria-label="Recharge du sprint" max="1" value={1 - state.cooldown} /></div>
                 <div className="touch-controls">
-                  <TouchButton icon={ArrowUp} label="Avancer" direction="up" game={game} />
-                  <TouchButton icon={ArrowLeft} label="Aller à gauche" direction="left" game={game} />
-                  <TouchButton icon={ArrowDown} label="Reculer" direction="down" game={game} />
-                  <TouchButton icon={ArrowRight} label="Aller à droite" direction="right" game={game} />
-                  <TouchButton icon={Zap} label="Sprinter" direction="dash" game={game} />
+                  <VirtualJoystick game={game} />
+                  <TouchSprint game={game} />
                 </div>
               </>
             )}
@@ -293,7 +290,7 @@ export default function App() {
               <div><dt>Sprinter</dt><dd><kbd>Maj</kbd> <kbd>Espace</kbd></dd></div>
               <div><dt>Mettre en pause</dt><dd><kbd>Échap</kbd></dd></div>
             </dl>
-            <p>Récupère les dix sacs puis rejoins la porte marquée en cyan. Les cafés cachés rechargent le sprint. Sur mobile, utilise les flèches tactiles.</p>
+            <p>Récupère les dix sacs puis rejoins la porte marquée en cyan. Les cafés cachés rechargent le sprint. Sur mobile, utilise le joystick pour te déplacer et le bouton éclair pour sprinter.</p>
           </>}
           {panel === 'settings' && <div className="settings-list">
             <label>Volume général <input type="range" min="0" max="1" step=".05" value={volume} onChange={(event) => setVolume(Number(event.target.value))} /></label>

@@ -123,16 +123,26 @@ kbd { display: inline-block; padding: 3px 5px; margin-right: 3px; border: 1px so
 }
 
 @media (pointer: coarse) {
-  .touch-controls { position: absolute; bottom: 19px; left: 14px; right: 14px; display: grid; grid-template-columns: repeat(3, 45px) 1fr 54px; grid-template-rows: repeat(2, 45px); gap: 4px; pointer-events: none; }
-  .touch-button { pointer-events: auto; touch-action: none; color: var(--cream); border: 1px solid #d4e9bc6b; border-radius: 11px; background: #14271fe3; display: grid; place-items: center; }
-  .touch-button:active { background: var(--gold); color: var(--ink); }
-  .touch-up { grid-area: 1 / 2; }
-  .touch-left { grid-area: 2 / 1; }
-  .touch-down { grid-area: 2 / 2; }
-  .touch-right { grid-area: 2 / 3; }
-  .touch-dash { grid-area: 2 / 5; background: var(--gold); color: var(--ink); }
-  .dash-indicator { bottom: 117px; left: 14px; width: 150px; }
-  .notice-area { bottom: 169px; }
+  .app.app-game { grid-template-rows: 52px minmax(0, 1fr) 42px; }
+  .stage { --joystick-size: clamp(90px, 19vmin, 132px); }
+  .touch-controls {
+    position: absolute;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(14px, env(safe-area-inset-left));
+    right: max(14px, env(safe-area-inset-right));
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    pointer-events: none;
+  }
+  .touch-sprint {
+    width: 54px; height: 54px; display: grid; place-items: center;
+    pointer-events: auto; touch-action: none; color: var(--ink);
+    border: 1px solid #87d2ef6b; border-radius: 11px; background: var(--gold);
+  }
+  .touch-sprint:active { filter: brightness(1.18); }
+  .dash-indicator { bottom: max(76px, calc(env(safe-area-inset-bottom) + 64px)); left: auto; right: max(14px, env(safe-area-inset-right)); width: 150px; }
+  .notice-area { bottom: max(calc(var(--joystick-size) + 22px), calc(env(safe-area-inset-bottom) + var(--joystick-size) + 10px)); }
   .controls { display: none; }
   .footer-record { margin-left: auto; }
 }
@@ -214,8 +224,6 @@ progress, progress::-webkit-progress-bar { background: #142b47; }
 .result { background: #101f35; border-color: #76c5f85c; border-radius: 9px; box-shadow: 0 15px 65px #02081a9e; }
 .result p { color: #c2cfe1; }
 .result-actions { display: flex; gap: 17px; margin-top: 14px; }
-.touch-button { border-color: #87d2ef6b; background: #142b47ed; }
-.touch-dash { background: var(--gold); }
 .launch-credits { position: absolute; pointer-events: none; top: 17%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 91%; text-align: center; padding: 13px 23px 15px; color: #b9dbed; background: #071225e8; border-block: 1px solid #00d9ff78; animation: intro-names 3.25s both; }
 .launch-credits > span { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .18em; }
 .author-names { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px 24px; color: var(--gold); font-size: clamp(15px, 2.2vw, 24px); }

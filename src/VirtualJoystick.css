@@ -1,0 +1,26 @@
+.virtual-joystick {
+  width: var(--joystick-size);
+  height: var(--joystick-size);
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  border: 1px solid #87d2ef80;
+  border-radius: 50%;
+  background: radial-gradient(circle, #17385685, #071225b8);
+  box-shadow: inset 0 0 18px #73dbff24, 0 4px 16px #07122590;
+}
+
+.virtual-joystick-thumb {
+  width: 42%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  border: 1px solid #aaedffe0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #a4e8ffd9, #2a6182df 72%);
+  box-shadow: 0 0 14px #5bd7ff55;
+}
